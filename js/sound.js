@@ -99,6 +99,12 @@ const BANK = {
   slide: () => { noise({ dur: 0.6, gain: 0.2, f: 500, to: 900, attack: 0.12 }); tone({ at: 0.56, f: 190, to: 90, dur: 0.12, gain: 0.35 }); },
   koto: () => [[0, 440], [0.16, 466], [0.32, 587], [0.52, 659], [0.72, 880], [0.86, 659]].forEach(([at, f]) => { tone({ at, type: 'triangle', f: f * 1.02, to: f, dur: 0.9, gain: 0.13, attack: 0.003 }); tone({ at, f: f * 2, dur: 0.35, gain: 0.04 }); }),
   crank: () => [0, 0.05, 0.1, 0.17].forEach((at) => noise({ at, dur: 0.03, gain: 0.28, type: 'bandpass', f: 1300, q: 4 })),
+  dig: () => [0, 0.07].forEach((at) => noise({ at, dur: 0.09, gain: 0.3, type: 'bandpass', f: 700 + Math.random() * 500, q: 1.2 })),
+  woof: () => [0, 0.2].forEach((at) => { tone({ at, type: 'sawtooth', f: 420, dur: 0.13, gain: 0.11, attack: 0.008, bend: [[0.3, 620], [1, 260]] }); noise({ at, dur: 0.08, gain: 0.16, type: 'bandpass', f: 1100, q: 1.5 }); }),
+  rope: () => { noise({ dur: 0.16, gain: 0.2, type: 'bandpass', f: 500, to: 1500, q: 3 }); tone({ f: 190, to: 260, dur: 0.16, gain: 0.12 }); },
+  groan: () => { tone({ type: 'sawtooth', f: 92, dur: 1.1, gain: 0.07, attack: 0.2, bend: [[0.3, 124], [0.6, 104], [1, 74]] }); tone({ type: 'triangle', f: 184, dur: 1, gain: 0.07, attack: 0.25, bend: [[0.3, 250], [0.6, 205], [1, 140]] }); },
+  type: () => { noise({ dur: 0.03, gain: 0.34, type: 'bandpass', f: 2400, q: 1.6 }); tone({ f: 420, to: 210, dur: 0.05, gain: 0.12, type: 'square' }); },
+  surf: () => { noise({ dur: 2, gain: 0.26, f: 300, to: 1300, attack: 0.7 }); noise({ at: 1.1, dur: 1.5, gain: 0.16, type: 'highpass', f: 1400, attack: 0.5 }); },
   bell: () => [[0, 784], [0.28, 988], [0.56, 1175], [1.5, 784], [1.78, 988], [2.06, 1175]].forEach(([at, f]) => { tone({ at, f, dur: 1.3, gain: 0.24 }); tone({ at, f: f * 2.01, dur: 0.7, gain: 0.05 }); }),
 };
 

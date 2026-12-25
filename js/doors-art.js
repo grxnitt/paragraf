@@ -173,6 +173,31 @@ export const cat = ({ hat = '', front = '' } = {}) => `<g class="p-cat"><path cl
   <path d="M39 147v5M45 147v5M71 147v5M77 147v5" stroke="#d8a9b7" stroke-width="1.300" stroke-linecap="round"/>${catHead(hat)}${front}</g>`;
 export const catFace = catHead;
 
+// ───────── сиба-ину ─────────
+// Сидит в тех же 120 × 160, что и кот, поэтому костюмы и движения подходят обоим
+const FOX = '#e2985a', FOX2 = '#c97c40', MILK = '#fff4e6', NOSE = '#33191f';
+const dogEye = (x, y, lid = '') => `<g class="p-eye"><ellipse cx="${x}" cy="${y}" rx="5" ry="5.600" fill="${NOSE}"/><g class="p-pupil"><circle cx="${x + 1.600}" cy="${y - 2}" r="1.700" fill="#fff"/></g>${lid}</g>`;
+export const shibaHead = ({ hat = '', sleep = false, tongue = false } = {}) => `<g class="p-head">
+  <g class="p-ears"><path d="M25 40C21 26 21 12 24 5c1.500-3.500 5-3 7.500-.5L52 21z" fill="${FOX}"/><path d="M95 40c4-14 4-28 1-35-1.500-3.500-5-3-7.500-.5L68 21z" fill="${FOX}"/><path d="M29 32c-2.500-9-2.500-16-1-20l13 12z" fill="#f3c5a4"/><path d="M91 32c2.500-9 2.500-16 1-20L79 24z" fill="#f3c5a4"/></g>
+  <path d="M60 14c19 0 32 9 36 24 7 5 10 13 7 21-5 13-21 21-43 21s-38-8-43-21c-3-8 0-16 7-21 4-15 17-24 36-24z" fill="${FOX}"/>
+  <path d="M17 58c5-7 18-9 28-4 2-9 8-15 15-15s13 6 15 15c10-5 23-3 28 4-4 14-21 22-43 22s-39-8-43-22z" fill="${MILK}"/>
+  <ellipse cx="45" cy="33" rx="5.500" ry="3.600" transform="rotate(-14 45 33)" fill="${MILK}"/><ellipse cx="75" cy="33" rx="5.500" ry="3.600" transform="rotate(14 75 33)" fill="${MILK}"/>
+  ${sleep ? `<path d="M36 46q7 6 14 0M70 46q7 6 14 0" fill="none" stroke="${NOSE}" stroke-width="2.800" stroke-linecap="round"/>` : dogEye(43, 46) + dogEye(77, 46)}
+  ${tongue ? '<path d="M54.500 66h11v5.500a5.500 5.500 0 0 1-11 0z" fill="#ee8296"/><path d="M60 67v5" stroke="#c95c74" stroke-width="1.200"/>' : ''}
+  <path d="M53 54.500c0-3.500 14-3.500 14 0 0 3-4.500 6.500-7 6.500s-7-3.500-7-6.500z" fill="${NOSE}"/><ellipse cx="57.500" cy="54.600" rx="2" ry="1.100" fill="#fff" opacity=".5"/>
+  <path class="p-mouth" d="M60 61v3M49 63.500c3 5 9 4 11 .5 2 3.500 8 4.500 11-.5" fill="none" stroke="${NOSE}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="29" cy="60" rx="5.500" ry="3.200" fill="#f2a08a" opacity=".55"/><ellipse cx="91" cy="60" rx="5.500" ry="3.200" fill="#f2a08a" opacity=".55"/>${hat}</g>`;
+export const shiba = ({ hat = '', front = '', back = '', tongue = false } = {}) => `<g class="p-cat p-dog"><g class="p-tail"><path d="M84 142c20 2 32-12 30-28-2-15-21-18-25-6-3 9 7 15 13 9" fill="none" stroke="${FOX}" stroke-width="15" stroke-linecap="round"/><path d="M106 131c5-6 7-12 6-18-2-10-14-12-17-5" fill="none" stroke="${MILK}" stroke-width="5" stroke-linecap="round"/></g>${back}
+  <path d="M60 64c-27 0-39 30-40 57-1 23 10 33 40 33s41-10 40-33c-1-27-13-57-40-57z" fill="${FOX}"/><path d="M60 72c-16 0-23 13-22 30 1 18 9 32 22 32s21-14 22-32c1-17-6-30-22-30z" fill="${MILK}"/>
+  <path d="M45 118v31M75 118v31" stroke="${FOX2}" stroke-width="1.800" stroke-linecap="round"/><ellipse cx="43" cy="150" rx="14" ry="7.500" fill="${MILK}"/><ellipse cx="77" cy="150" rx="14" ry="7.500" fill="${MILK}"/>
+  <path d="M38 147v5M44 147v5M72 147v5M78 147v5" stroke="#dcb893" stroke-width="1.400" stroke-linecap="round"/>${shibaHead({ hat, tongue })}${front}</g>`;
+// лежит, 184 × 112: голова на лапах слева, хвост бубликом на спине
+export const shibaLie = ({ sleep = false } = {}) => `<g class="s-body"><path d="M56 104C40 60 78 30 122 32c38 2 60 28 56 56-2 12-14 18-60 18s-58 4-62-2z" fill="${FOX}"/><path d="M92 105c18-12 54-16 84-10-6 9-22 11-58 11z" fill="${MILK}"/>
+  <path d="M136 104c-14-6-18-24-6-34 10-8 28-6 36 6" fill="none" stroke="${FOX2}" stroke-width="2.200" stroke-linecap="round"/></g>
+  <g class="s-tail"><path d="M150 44c18 2 30-12 24-25-6-12-24-9-24 3 0 8 9 11 14 6" fill="none" stroke="${FOX}" stroke-width="15" stroke-linecap="round"/><path d="M170 36c5-5 6-11 4-15-4-8-15-7-17 0" fill="none" stroke="${MILK}" stroke-width="5" stroke-linecap="round"/></g>
+  <path d="M18 96c0-7 8-9 16-9h44c8 0 14 4 14 10s-6 9-14 9H32c-8 0-14-3-14-10z" fill="${MILK}"/><path d="M30 92v9M38 92v9" stroke="#dcb893" stroke-width="1.600" stroke-linecap="round"/>
+  <g transform="translate(-2 22) scale(.96)">${shibaHead({ sleep })}</g>`;
+
 // мышь, 60 × 56
 export const mouse = (hat = '') => `<g class="p-mouse"><path class="p-tail" d="M44 48c12 4 16-6 24-2" fill="none" stroke="#c98ba0" stroke-width="3" stroke-linecap="round"/><path d="M30 18c-14 0-20 14-20 24 0 9 8 12 20 12s20-3 20-12c0-10-6-24-20-24z" fill="#b9a3ad"/><path d="M30 32c-8 0-11 7-11 12 0 6 5 8 11 8s11-2 11-8c0-5-3-12-11-12z" fill="#f4e6ea"/>
   <circle cx="16" cy="12" r="10" fill="#b9a3ad"/><circle cx="44" cy="12" r="10" fill="#b9a3ad"/><circle cx="16" cy="12.500" r="6" fill="#f0b3c3"/><circle cx="44" cy="12.500" r="6" fill="#f0b3c3"/>
@@ -239,7 +264,7 @@ export function vaseSvg(list, x, y, k) {
     <path d="M-26 -72h52c-2 14 16 24 14 46-1 18-12 26-40 26s-39-8-40-26c-2-22 16-32 14-46z" fill="#a9cbd6"/><path d="M-26 -72h52c-2 14 16 24 14 46-1 18-12 26-40 26s-39-8-40-26c-2-22 16-32 14-46z" fill="url(#g-hi)"/><path d="M-29 -28q-1-16 8-26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><rect x="-30" y="-77" width="60" height="9" rx="4.500" fill="#c4dde5"/></g>`;
 }
 
-// ───────── отдых: кот спит, чай остывает ─────────
+// ───────── отдых: сиба-ину спит, чай остывает ─────────
 
 export const restSvg = () => `<svg class="room-svg" viewBox="0 0 360 380" aria-hidden="true">
   <defs><clipPath id="r-cup"><path d="M222 262h76c0 34-10 50-24 54h-28c-14-4-24-20-24-54z"/></clipPath></defs>
@@ -248,9 +273,8 @@ export const restSvg = () => `<svg class="room-svg" viewBox="0 0 360 380" aria-h
   <g transform="translate(206 34)"><rect width="118" height="86" rx="4" fill="#fffafb"/><rect x="7" y="7" width="104" height="72" rx="2" fill="#f8dfe6"/><path d="M7 66l28-28 20 18 24-30 32 36v17H7z" fill="#e9aabd"/><circle cx="30" cy="26" r="8" fill="#ffe3a6"/></g>
   <ellipse cx="180" cy="338" rx="172" ry="30" fill="#b34b6e" opacity=".3"/><ellipse cx="180" cy="334" rx="160" ry="25" fill="#e9aabd"/><ellipse cx="180" cy="334" rx="142" ry="20" fill="none" stroke="#fffafb" stroke-width="3" stroke-dasharray="7 8"/>
   <path d="M44 318c-6-20 20-26 92-26s96 6 90 26c-4 14-34 18-90 18s-88-4-92-18z" fill="#8fb7a3"/><path d="M52 312c4 14 160 14 166 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-dasharray="6 6"/>
-  <g class="s-cat"><path d="M62 306c-10-46 34-72 82-70 44 2 70 30 66 58-2 16-20 20-74 20s-70 4-74-8z" fill="${INK}"/><path class="s-tail" d="M206 292c14 14-6 24-44 22-30-2-52 0-66-4" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M206 292c14 14-6 24-44 22" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="5" stroke-linecap="round"/></g>
-  <g transform="translate(46 238) rotate(-7) scale(.8)"><path d="M22 34C14 20 16 6 20 0c2-3 5-2 7 0l16 14zM92 34c8-14 6-28 2-34-2-3-5-2-7 0L71 14z" fill="${INK}"/><path d="M25 24c-2-7-2-12 0-16l11 11zM89 24c2-7 2-12 0-16L78 19z" fill="#e9aabd"/><path d="M57 10c25 0 39 14 39 32S80 74 57 74 18 60 18 42s14-32 39-32z" fill="${INK}"/><path d="M57 48c14 0 22 6 22 13 0 9-10 12.500-22 12.500S35 70 35 61c0-7 8-13 22-13z" fill="#fff6f8"/><path d="M32 42q9 8 18 0M64 42q9 8 18 0" fill="none" stroke="#ffd766" stroke-width="3" stroke-linecap="round"/><path d="M52.500 53c1-2 8-2 9 0 .8 2-3 5-4.500 5s-5.300-3-4.500-5z" fill="#d96c8a"/><path d="M57 58c0 4-5 5.500-8 3M57 58c0 4 5 5.500 8 3" fill="none" stroke="${INK}" stroke-width="1.800" stroke-linecap="round"/></g>
-  <g class="s-zzz" fill="#b34b6e" font-weight="700"><text x="132" y="222" font-size="17">z</text><text x="146" y="204" font-size="22">z</text><text x="164" y="182" font-size="28">z</text></g>
+  <g class="s-cat"><g transform="translate(40 219) scale(.95)">${shibaLie({ sleep: true })}</g></g>
+  <g class="s-zzz" fill="#b34b6e" font-weight="700"><text x="138" y="218" font-size="17">z</text><text x="152" y="200" font-size="22">z</text><text x="170" y="178" font-size="28">z</text></g>
   <ellipse cx="260" cy="322" rx="58" ry="10" fill="#fffafb"/><ellipse cx="260" cy="320" rx="44" ry="6" fill="#f3cdd8"/>
   <path d="M296 270c26-6 28 32-8 30" fill="none" stroke="#fffafb" stroke-width="8"/><path d="M222 262h76c0 34-10 50-24 54h-28c-14-4-24-20-24-54z" fill="#fffafb"/>
   <g clip-path="url(#r-cup)"><g class="tea"><rect x="216" y="268" width="90" height="60" fill="#c9824a"/><ellipse cx="260" cy="268" rx="44" ry="4" fill="#dd9d63"/></g><path d="M222 262h76c0 34-10 50-24 54h-28c-14-4-24-20-24-54z" fill="#fff" opacity=".35"/></g>

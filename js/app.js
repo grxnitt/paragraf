@@ -5,6 +5,7 @@ import {
 import { createDoors, spell } from './doors.js';
 import { createWatch, addTime, addAnswer, dayKey, sum, clock } from './stats.js';
 import { statScreen } from './stats-view.js';
+import { createVidy, VIDY_TOTAL } from './vidy-view.js';
 
 const app = document.getElementById('app');
 subjects.forEach(prepare);
@@ -24,8 +25,8 @@ const save = () => { unsaved = false; try { localStorage.setItem(KEY, JSON.strin
 // сайт открыт в двух вкладках: берём то, что записала другая, иначе старая вкладка затрёт новый прогресс
 window.addEventListener('storage', (e) => {
   if (e.key !== KEY || !e.newValue) return;
-  const { facts, days } = JSON.parse(e.newValue);
-  Object.assign(state, { facts, days });
+  const { facts, days, vidy } = JSON.parse(e.newValue);
+  Object.assign(state, { facts, days, vidy });
 });
 const today = (at) => (state.days[dayKey(at)] ||= { n: 0, ok: 0, fresh: 0 });
 
@@ -90,7 +91,15 @@ function screen(html, cls = '') {
 }
 const on = (sel, fn, root = app) => root.querySelectorAll(sel).forEach((el) => el.addEventListener('click', (e) => fn(el, e)));
 
-// ───────── адреса: #, #tema/ключ, #stat, #dveri ─────────
+// ───────── виды диспозиций и санкций ─────────
+
+const VIDY = '#tema/zakon/vidy';
+const vidy = createVidy({
+  screen, on, app, state, save, today, watch, addAnswer, nb, count, ICON, FLOWER, topic: 'zakon',
+  setKey: (fn) => { onKey = fn; },
+});
+
+// ───────── адреса: #, #tema/ключ, #tema/zakon/vidy, #stat, #dveri ─────────
 
 const DOORS = '#dveri';
 let below = null; // страница, которая лежит под дверями
@@ -109,7 +118,8 @@ function route() {
   below = location.hash;
   const [, topic] = location.hash.match(/^#tema\/([\w-]+)/) || [];
   const t = topic && subject.topics.find((x) => x.k === topic);
-  if (t) topicScreen(t);
+  if (location.hash === VIDY) vidy.start();
+  else if (t) topicScreen(t);
   else if (location.hash === '#stat') statScreen({ screen, on, app, subject, state, nb, count, back: ICON.back, start: () => session(nextQueue(), { title: 'Сегодня' }) });
   else home();
 }
@@ -275,6 +285,7 @@ function topicScreen(topic) {
         <div class="bar big"><i style="--v:${g.share}"></i></div>
         <button class="btn primary" id="start">Повторить тему</button>
         <button class="btn second" id="tasks">Решать ${count(tasks.length, 'задачу', 'задачи', 'задач')}</button>
+        ${topic.k === 'zakon' ? `<button class="btn second" id="vidy">Виды в\u00a0тексте, ${count(VIDY_TOTAL, 'статья', 'статьи', 'статей')}</button>` : ''}
         ${modeSwitch()}
       </section>
       <section class="sheet">
@@ -288,6 +299,7 @@ function topicScreen(topic) {
   bindModes();
   on('#start', () => session(topicQueue(topic, state), { title: topic.title, back: `#tema/${topic.k}`, topic }));
   on('#tasks', () => session(taskQueue(tasks), { title: topic.title, back: `#tema/${topic.k}`, topic, more: () => taskQueue(tasks) }));
+  on('#vidy', () => go(VIDY));
   // чтение шпаргалки считаем, пока открыт хотя бы один ответ
   app.querySelector('.sheet').addEventListener('toggle', () => {
     const reading = !!app.querySelector('.fact[open]');

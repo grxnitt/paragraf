@@ -2,6 +2,7 @@
 import * as St from '../js/stats.js';
 import primery from '../data/primery.js';
 import * as T from '../js/timer.js';
+import { VIDY, words, judge, judgeKinds } from '../data/vidy.js';
 import subjects from '../data/subjects.js';
 import { prepare, kinds, build, review, ticket, dailyQueue } from '../js/engine.js';
 
@@ -142,6 +143,37 @@ eq(review({ b: 4, due: 0, n: 5, miss: 0 }, 2, now, now + 10 * D).due, now + 9 * 
   same(['clock'].map(() => [St.clock(59.6), St.clock(3600), St.clock(5400)])[0], ['1\u00a0мин', '1\u00a0ч', '1\u00a0ч 30\u00a0мин'], 'запись времени');
 }
 
+// виды диспозиций и санкций: у каждого названного вида есть признак в тексте и объяснение
+let laws = 0;
+for (const V of Object.values(VIDY)) {
+  if (new Set(V.list.map((x) => x.id)).size !== V.list.length) bad.push(`${V.title}: статья повторяется`);
+  for (const x of V.list) {
+    laws++;
+    const say2 = (m) => bad.push(`${V.title}, ${x.st}: ${m}`);
+    const ws = words(x.text), plain = x.text.replace(/\[[а-я]+:|\]/g, '');
+    if (ws.map((w) => w.t).join(' ') !== plain) say2('текст по словам не совпал с исходным');
+    if (/[\[\]a-z]|[—–]|\s{2}|undefined/i.test(plain + x.title + (x.n || '') + Object.values(x.why).join(''))) say2('лишние знаки');
+    if (!x.page || !x.types) say2('нет страницы или вида');
+    for (const k of new Set([...x.types, ...(x.also || ''), ...ws.flatMap((w) => [...w.k])])) {
+      if (!V.kinds[k]) say2(`неизвестный вид ${k}`);
+      if (!x.types.includes(k) && !(x.also || '').includes(k)) say2(`признак вида ${k}, которого нет в списке`);
+    }
+    for (const k of x.types) {
+      if ((x.also || '').includes(k)) say2(`вид ${k} записан дважды`);
+      if (!x.why[k]) say2(`нет объяснения для ${k}`);
+      const mine = ws.flatMap((w, i) => (w.k.includes(k) ? [i] : []));
+      const r = judge(ws, mine, k);
+      if (!r.ok || r.found.size !== new Set(mine.map((i) => ws[i].m)).size) say2(`признак ${k} не засчитан целиком`);
+      if (judge(ws, [], k).ok) say2('пустое выделение засчитано');
+      const all = judge(ws, ws.map((_, i) => i), k);
+      if (ws.length > 60 && mine.length < 15 && all.ok) say2(`весь текст засчитан за признак ${k}`);
+    }
+    if (judgeKinds(x, [...x.types]) !== 2 || judgeKinds(x, [...x.types, ...(x.also || '')]) !== 2) say2('верный ответ не засчитан');
+    const no = Object.keys(V.kinds).find((k) => !x.types.includes(k) && !(x.also || '').includes(k));
+    if (no && judgeKinds(x, [...x.types, no]) !== 0) say2('неверный вид засчитан');
+  }
+}
+
 // каждый пример нашёл свою карточку
 for (const [k, m] of Object.entries(primery)) {
   const t = subjects.flatMap((s) => s.topics).find((x) => x.k === k);
@@ -151,7 +183,7 @@ for (const [k, m] of Object.entries(primery)) {
   }
 }
 
-console.log(`фактов ${facts}, собрано вопросов ${built}`);
+console.log(`фактов ${facts}, собрано вопросов ${built}, статей с видами ${laws}`);
 console.log(`верный вариант самый длинный в ${longest.qa[0]} из ${longest.qa[1]} тестовых вопросов`);
 if (bad.length) { console.log(`\nпроблем ${new Set(bad).size}:`); for (const b of new Set(bad)) console.log(' ', b); process.exit(1); }
 console.log('всё в порядке');

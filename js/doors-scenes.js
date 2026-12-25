@@ -6,6 +6,7 @@ import { OUT, INOUT, BACK, FALL, DRAWER, rnd, any, el } from './stage.js';
 import { R, F, at, T, seq, boards, CONFETTI, swing, shake, glow, blink, sway, bob, popIn, confetti, STROKES, spark } from './doors-moves.js';
 import { SCENE_2 } from './doors-scenes-2.js';
 import { SCENE_3 } from './doors-scenes-3.js';
+import { SCENE_4 } from './doors-scenes-4.js';
 
 // ───────── 1. кот ─────────
 
@@ -511,4 +512,4 @@ const lift = {
   },
 };
 
-export const SCENE = { kot, sud, zaelo, matreshka, zaval, kosmos, more, temnota, pobeg, lift, ...SCENE_2, ...SCENE_3 };
+export const SCENE = { kot, sud, zaelo, matreshka, zaval, kosmos, more, temnota, pobeg, lift, ...SCENE_2, ...SCENE_3, ...SCENE_4 };
