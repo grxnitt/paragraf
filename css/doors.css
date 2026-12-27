@@ -90,7 +90,7 @@
 /* куски двери: вырезанное сердце и четыре ломтя */
 .q-piece { position: absolute; inset: 0; will-change: transform; }
 .q-piece svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.q-cut, .v-cut, .v-rope, .y-name { stroke-dasharray: 1; }
+.e-line, .q-cut, .v-cut, .v-rope, .y-name { stroke-dasharray: 1; }
 .v-sl { opacity: 0; }
 .g-star { transform-box: fill-box; transform-origin: 50% 50%; }
 

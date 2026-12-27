@@ -7,6 +7,7 @@ import { R, F, at, T, seq, boards, CONFETTI, swing, shake, glow, blink, sway, bo
 import { SCENE_2 } from './doors-scenes-2.js';
 import { SCENE_3 } from './doors-scenes-3.js';
 import { SCENE_4 } from './doors-scenes-4.js';
+import { SCENE_5 } from './doors-scenes-5.js';
 
 // ───────── 1. кот ─────────
 
@@ -512,4 +513,4 @@ const lift = {
   },
 };
 
-export const SCENE = { kot, sud, zaelo, matreshka, zaval, kosmos, more, temnota, pobeg, lift, ...SCENE_2, ...SCENE_3, ...SCENE_4 };
+export const SCENE = { kot, sud, zaelo, matreshka, zaval, kosmos, more, temnota, pobeg, lift, ...SCENE_2, ...SCENE_3, ...SCENE_4, ...SCENE_5 };

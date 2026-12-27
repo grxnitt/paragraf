@@ -6,7 +6,8 @@ export const REST = 5;
 export const TIMES = [10, 20, 30];
 export const SCENES = ['kot', 'sud', 'zaelo', 'matreshka', 'zaval', 'kosmos', 'more', 'temnota', 'pobeg', 'lift',
   'uzhas', 'kriki', 'levi', 'gta', 'dogovor', 'reklama', 'sakura', 'kapsula',
-  'siba', 'vau', 'dozor', 'karta'];
+  'siba', 'vau', 'dozor', 'karta',
+  'velikan', 'oborona', 'prisyazh', 'ulika', 'vesy', 'zelye', 'ostrova', 'pauk'];
 const STALE = 3 * 3600_000;
 
 export const blank = () => ({ phase: 'idle', len: 0, end: 0, left: 0, deal: null, done: [], opened: 0, bag: [], known: 0, seen: [], sound: true });
