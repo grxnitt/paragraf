@@ -183,7 +183,35 @@ for (const [k, m] of Object.entries(primery)) {
   }
 }
 
-console.log(`фактов ${facts}, собрано вопросов ${built}, статей с видами ${laws}`);
+// пробный экзамен: состав варианта, пометки, источник, и правильный ответ проходит собственную сверку
+const asked = [0, 0];
+{
+  const { EXAMS, sourceOf, hits, labelOf, maxOf } = await import('../data/ekzamen.js');
+  const topics = new Set(subjects.flatMap((s) => s.topics).map((t) => t.k));
+  if (new Set(EXAMS.map((v) => v.id)).size !== EXAMS.length || new Set(EXAMS.map((v) => v.name)).size !== EXAMS.length) bad.push('варианты экзамена повторяются');
+  for (const v of EXAMS) {
+    const all = [...v.qs, ...v.tasks];
+    if (v.qs.length !== 10 || v.tasks.length !== 2 || maxOf(v, 'all') !== 100 || maxOf(v, 'q') !== 40) bad.push(`${v.name}: не 10 вопросов и 2 задачи`);
+    if (!v.law || !v.st) bad.push(`${v.name}: нет статьи`);
+    if (new Set(v.qs.map((x) => x.q)).size !== 10) bad.push(`${v.name}: вопрос повторяется`);
+    all.forEach((x, i) => {
+      const say3 = (m) => bad.push(`${v.name}, ${i < 10 ? `вопрос ${i + 1}` : `задача ${i - 9}`}: ${m}`);
+      asked[x.real ? 0 : 1]++;
+      if (!topics.has(x.k)) say3(`нет темы ${x.k}`);
+      if (!(x.p > 4 && x.p < 187)) say3('нет страницы');
+      if (!!x.real !== (x.from !== 'note')) say3('пометка не совпала с источником');
+      if (!sourceOf(x, i > 9)) say3('нет источника');
+      if (x.from === 'minus' && !x.was) say3('не сказано, за что минус');
+      const text = [x.q, x.ask, x.was, x.more, x.by, ...[].concat(x.a, x.list || [], x.text || [], x.ref || []), ...x.keys.map(labelOf)].filter(Boolean);
+      // ответы с плюсом переписаны с работ как есть, вместе с их тире
+      for (const t of text) if (/—|\s{2}|undefined|\.\.|[a-z]/i.test(t) || (x.from !== 'plus' && /(?<!\d)–|–(?!\d)/.test(t))) say3(`лишние знаки: ${t.slice(0, 60)}`);
+      hits(x, [].concat(x.a).join(' ')).forEach((ok, j) => { if (!ok) say3(`свой же ответ не засчитан: ${x.keys[j]}`); });
+      if (hits(x, 'не знаю').some(Boolean) || hits(x, '').some(Boolean)) say3('пустой ответ засчитан');
+    });
+  }
+}
+
+console.log(`фактов ${facts}, собрано вопросов ${built}, статей с видами ${laws}, вопросов экзамена настоящих ${asked[0]}, по конспекту ${asked[1]}`);
 console.log(`верный вариант самый длинный в ${longest.qa[0]} из ${longest.qa[1]} тестовых вопросов`);
 if (bad.length) { console.log(`\nпроблем ${new Set(bad).size}:`); for (const b of new Set(bad)) console.log(' ', b); process.exit(1); }
 console.log('всё в порядке');

@@ -6,6 +6,7 @@ import { createDoors, spell } from './doors.js';
 import { createWatch, addTime, addAnswer, dayKey, sum, clock } from './stats.js';
 import { statScreen } from './stats-view.js';
 import { createVidy, VIDY_TOTAL } from './vidy-view.js';
+import { createEkzamen, EKZ, EKZ_TOTAL, EKZ_REAL } from './ekzamen-view.js';
 
 const app = document.getElementById('app');
 subjects.forEach(prepare);
@@ -25,8 +26,8 @@ const save = () => { unsaved = false; try { localStorage.setItem(KEY, JSON.strin
 // сайт открыт в двух вкладках: берём то, что записала другая, иначе старая вкладка затрёт новый прогресс
 window.addEventListener('storage', (e) => {
   if (e.key !== KEY || !e.newValue) return;
-  const { facts, days, vidy } = JSON.parse(e.newValue);
-  Object.assign(state, { facts, days, vidy });
+  const { facts, days, vidy, probnik } = JSON.parse(e.newValue);
+  Object.assign(state, { facts, days, vidy, probnik });
 });
 const today = (at) => (state.days[dayKey(at)] ||= { n: 0, ok: 0, fresh: 0 });
 
@@ -36,7 +37,8 @@ let subject = subjects.find((s) => s.id === state.subject) || subjects[0];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // короткие слова не отрываются от следующих
-const nb = (s) => esc(s).replace(/(^|[\s(«])([А-Яа-яёЁ]{1,2}|ст\.|ч\.|п\.|№) /g, '$1$2\u00a0').replace(/(\d) (?=[а-яё%])/g, '$1\u00a0');
+const GLUE = /(^|[\s(«])([А-Яа-яёЁ]{1,2}|ст\.|ч\.|п\.|№) /g; // дважды, потому что короткие слова идут подряд: «по ч. 1»
+const nb = (s) => esc(s).replace(GLUE, '$1$2\u00a0').replace(GLUE, '$1$2\u00a0').replace(/(\d) (?=[а-яё%])/g, '$1\u00a0');
 const lower = (s) => (/^[А-ЯЁ][а-яё]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 const plural = (n, a, b, c) => {
   const d = n % 10, h = n % 100;
@@ -78,7 +80,7 @@ window.addEventListener('pageshow', () => { if (!document.hidden && !doors.isOpe
 
 let onKey = null;
 document.addEventListener('keydown', (e) => {
-  if (doors.isOpen() || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input')) return;
+  if (doors.isOpen() || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input, textarea')) return;
   onKey?.(e);
 });
 
@@ -99,7 +101,15 @@ const vidy = createVidy({
   setKey: (fn) => { onKey = fn; },
 });
 
-// ───────── адреса: #, #tema/ключ, #tema/zakon/vidy, #stat, #dveri ─────────
+// ───────── пробный экзамен ─────────
+
+const ekzamen = createEkzamen({
+  screen, on, app, state, save, today, watch, addAnswer, nb, count, ICON, FLOWER, esc,
+  topicOf: (k) => subject.topics.find((t) => t.k === k),
+  go: (hash) => go(hash),
+});
+
+// ───────── адреса: #, #tema/ключ, #tema/zakon/vidy, #ekzamen/вариант, #stat, #dveri ─────────
 
 const DOORS = '#dveri';
 let below = null; // страница, которая лежит под дверями
@@ -119,6 +129,7 @@ function route() {
   const [, topic] = location.hash.match(/^#tema\/([\w-]+)/) || [];
   const t = topic && subject.topics.find((x) => x.k === topic);
   if (location.hash === VIDY) vidy.start();
+  else if (location.hash.split('/')[0] === EKZ) ekzamen.open(location.hash.split('/')[1]);
   else if (t) topicScreen(t);
   else if (location.hash === '#stat') statScreen({ screen, on, app, subject, state, nb, count, back: ICON.back, start: () => session(nextQueue(), { title: 'Сегодня' }) });
   else home();
@@ -197,6 +208,7 @@ function home() {
           <button class="tile" id="miss"${p.miss.length ? '' : ' disabled'}><b>Ошибки</b><span>${p.miss.length ? count(p.miss.length, 'карточка', 'карточки', 'карточек') : 'пока нет'}</span></button>
           <button class="tile" id="tasks"><b>Задачи</b><span>${count(tasks.length, 'случай', 'случая', 'случаев')}</span></button>
           <button class="tile" id="stat"><b>Статистика</b><span>${spent >= 60 ? `сегодня ${clock(spent)}` : 'время и темы'}</span></button>
+          <button class="tile wide" id="ekzamen"><b>Пробный экзамен</b><span>${count(EKZ_TOTAL, 'вариант', 'варианта', 'вариантов')}, из них настоящих ${EKZ_REAL}</span></button>
         </div>
         ${doors.tile()}
         <label class="exam">
@@ -227,6 +239,7 @@ function home() {
   });
   on('#doors', () => go(DOORS));
   on('#stat', () => go('#stat'));
+  on('#ekzamen', () => go(EKZ));
   on('#tasks', () => session(taskQueue(tasks), { title: 'Задачи', more: () => taskQueue(tasks) }));
   on('#ticket', () => session(ticket(subject), { title: 'Билет', mode: 'ticket' }));
   on('#miss', () => session(shuffle(p.miss).slice(0, 20), { title: 'Ошибки' }));
