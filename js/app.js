@@ -275,12 +275,13 @@ function examText(p) {
 
 // ───────── тема и шпаргалка ─────────
 
+const cite = (k) => (k ? `<div class="cite"><b>В конспекте</b>${k.map((x) => `<p>${nb(x)}</p>`).join('')}</div>` : '');
 const example = (ex) => (ex ? `<p class="ex"><b>Пример</b>${nb(ex)}</p>` : '');
 const factView = (a) => `
   ${a.text ? `<p>${nb(a.text)}</p>` : ''}
   ${a.list ? `<${a.ord ? 'ol' : 'ul'}>${a.list.map((x) => `<li>${nb(x)}</li>`).join('')}</${a.ord ? 'ol' : 'ul'}>` : ''}
   ${a.cats ? `<dl>${a.cats.map(([c, ex]) => `<div><dt>${nb(c)}</dt>${ex.map((x) => `<dd>${nb(x)}</dd>`).join('')}</div>`).join('')}</dl>` : ''}
-  ${a.note ? `<p class="note">${nb(a.note)}</p>` : ''}${example(a.ex)}`;
+  ${cite(a.cite)}${a.note ? `<p class="note">${nb(a.note)}</p>` : ''}${example(a.ex)}`;
 
 function topicScreen(topic) {
   const g = progress(topic.facts, state);
@@ -537,7 +538,7 @@ function order(q, card, dock, head, done) {
 
 function sort(q, card, dock, head, done) {
   // все примеры лежат друг под другом, поэтому рамка сразу по самому длинному и кнопки не прыгают
-  card.innerHTML = `${head}<div class="sort-now" id="now"><span class="sort-n"></span><div>${q.items.map((x) => `<p>${nb(x.t)}</p>`).join('')}</div></div><div class="options cats">${q.cats.map((c, i) => `
+  card.innerHTML = `${head}<div class="sort-now" id="now"><span class="sort-n"></span><div>${q.items.map((x) => `<p${x.t.length > 140 ? ' class="long"' : ''}>${nb(x.t)}</p>`).join('')}</div></div><div class="options cats">${q.cats.map((c, i) => `
     <button type="button" class="option" data-i="${i}"><span class="mark">${LETTERS[i]}</span><span>${nb(c)}</span></button>`).join('')}</div>
     <ul class="sorted" id="sorted"></ul>`;
   const now = card.querySelector('#now');
@@ -576,7 +577,7 @@ function sort(q, card, dock, head, done) {
 const GRADES = [['Не помню', 0], ['Почти', 1], ['Помню', 2]];
 
 function open(q, card, dock, head, done) {
-  card.innerHTML = `${q.fact.task ? head.replace('<h1', '<p class="hint">Задача</p><h1') : head}<p class="hint" id="think">Ответь вслух или про себя</p><div class="answer" hidden>${`<p>${nb(q.answer)}</p>`}${q.note ? `<p class="note">${nb(q.note)}</p>` : ''}${example(q.fact.ex)}</div>`;
+  card.innerHTML = `${q.fact.task ? head.replace('<h1', '<p class="hint">Задача</p><h1') : head}<p class="hint" id="think">Ответь вслух или про себя</p><div class="answer" hidden>${`<p>${nb(q.answer)}</p>`}${cite(q.cite)}${q.note ? `<p class="note">${nb(q.note)}</p>` : ''}${example(q.fact.ex)}</div>`;
   dock.innerHTML = '<button class="btn primary" id="go">Показать ответ</button>';
   const reveal = () => {
     card.querySelector('#think').remove();
@@ -630,10 +631,10 @@ function feedback(q, grade, how, dock, next) {
   const lines = [];
   if (q.kind === 'odd') lines.push(`Сюда относятся: ${q.list.join(', ')}.`);
   if (q.kind === 'multi' && q.list.length > q.options.filter((o) => o.ok).length) lines.push(`Полностью: ${q.list.join(', ')}.`);
-  if (q.note) lines.push(q.note);
-  if (grade === 0) lines.push(`В конспекте тема со страницы ${q.fact.topic.page}.`);
+  const tail = [q.note, grade === 0 && `В конспекте тема со страницы ${q.fact.topic.page}.`].filter(Boolean);
+  const p = (l) => `<p>${nb(l)}</p>`;
   dock.className = `dock said g${grade}`;
-  dock.innerHTML = `<div class="said-text"><b>${WORDS[grade]}</b>${lines.map((l) => `<p>${nb(l)}</p>`).join('')}${example(q.fact.ex)}</div>
+  dock.innerHTML = `<div class="said-text"><b>${WORDS[grade]}</b>${lines.map(p).join('')}${cite(q.cite)}${tail.map(p).join('')}${example(q.fact.ex)}</div>
     <button class="btn primary" id="next">Дальше</button>`;
   // разбор не должен закрывать верный ответ
   const right = [...app.querySelectorAll('.option.right, .option.missed')].pop();

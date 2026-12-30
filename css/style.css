@@ -107,6 +107,10 @@ select { border: 1.5px solid var(--line); border-radius: 99px; background: var(-
 .fact-body dd { margin: 0; }
 .note { margin-top: 8px; font-size: 15px; color: var(--ink-soft); }
 
+.cite { margin-top: 10px; padding-left: 14px; border-left: 3px solid var(--petal); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.cite b, .dock .said-text .cite b { display: block; font-size: 14px; color: var(--rose-deep); }
+.cite p + p { margin-top: 8px; }
+.said-text .cite { font-size: 15px; line-height: 1.45; }
 .ex { margin-top: 12px; padding: 11px 14px 12px; border-radius: var(--r-md); background: var(--blush); font-size: 15px; line-height: 1.45; }
 .ex b { display: block; font-size: 14px; color: var(--rose-deep); }
 .said-text .ex { margin-top: 10px; background: rgb(255 255 255 / .6); }
@@ -200,6 +204,7 @@ select { border: 1.5px solid var(--line); border-radius: 99px; background: var(-
 .sort-now { margin-top: 18px; padding: 14px 18px 17px; border-radius: var(--r-lg); background: var(--blush); }
 .sort-now div { display: grid; margin-top: 5px; }
 .sort-now p { grid-area: 1 / 1; visibility: hidden; font-size: 18px; font-weight: 600; line-height: 1.4; text-wrap: pretty; }
+.sort-now p.long { font-size: 16px; font-weight: 500; }
 .sort-now p.on { visibility: visible; animation: in .28s var(--ease); }
 .sort-n { font-size: 14px; color: var(--ink-soft); }
 .cats { margin-top: 12px; }

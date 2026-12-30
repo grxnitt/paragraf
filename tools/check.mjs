@@ -1,6 +1,7 @@
 // Проверка вопросов: node tools/check.mjs
 import * as St from '../js/stats.js';
 import primery from '../data/primery.js';
+import doslovno from '../data/doslovno.js';
 import * as T from '../js/timer.js';
 import { SCENE } from '../js/doors-scenes.js';
 import { VIDY, words, judge, judgeKinds } from '../data/vidy.js';
@@ -8,6 +9,7 @@ import subjects from '../data/subjects.js';
 import { prepare, kinds, build, review, ticket, dailyQueue } from '../js/engine.js';
 
 const bad = [];
+const lower = (s) => s.toLowerCase();
 const say = (f, m) => bad.push(`${f.id} «${(f.term || f.q).slice(0, 60)}»: ${m}`);
 let built = 0, facts = 0;
 const longest = { qa: [0, 0], def: [0, 0] };
@@ -21,6 +23,9 @@ for (const s of subjects) {
     const all = JSON.stringify(f, (k, v) => (k === 'topic' ? undefined : v));
     if (/undefined|\s{2}|[—–](?!\d)|\.\.|,\s*,/.test(all.replace(/\d–\d|[IVX]–[IVX]/g, ''))) say(f, 'лишние знаки: ' + all.match(/.{12}(undefined|\s{2}|[—–]|\.\.).{0,12}/)?.[0]);
     if (f.t === 'list') {
+      // длина не должна выдавать лишнее
+      const mean = (a) => a.reduce((n, x) => n + x.length, 0) / a.length;
+      if (f.trap.length && mean(f.items) > mean(f.trap) * 2.2 && mean(f.items) - mean(f.trap) > 40) say(f, `верные пункты заметно длиннее: ${Math.round(mean(f.items))} против ${Math.round(mean(f.trap))}`);
       const u = new Set([...f.items, ...f.trap].map((x) => x.toLowerCase()));
       if (u.size !== f.items.length + f.trap.length) say(f, 'повтор среди пунктов');
     }
@@ -185,6 +190,20 @@ for (const [k, m] of Object.entries(primery)) {
   for (const [key, text] of Object.entries(m)) {
     if (!t?.f.some((f) => (f.term || f.q) === key && f.ex === text)) bad.push(`пример без карточки: ${k}, ${key}`);
     if (/[—]|  |\.\./.test(text) || !/[.!?»]$/.test(text)) bad.push(`запись примера: ${text}`);
+  }
+}
+
+// формулировки из конспекта: каждая нашла карточку и подошла ей по числу пунктов, без имён преподавателей
+for (const [k, m] of Object.entries(doslovno)) {
+  const t = subjects.flatMap((s) => s.topics).find((x) => x.k === k);
+  for (const [key, d] of Object.entries(m)) {
+    const f = t?.f.find((x) => (x.term || x.q) === key), say4 = (x) => bad.push(`дословно, ${k}, ${key}: ${x}`);
+    if (!f) { say4('нет карточки'); continue; }
+    if (d.def && f.t !== 'def' || d.items && f.t !== 'list' || d.cats && f.t !== 'sort') say4('не тот вид карточки');
+    if (d.def && f.def !== d.def || d.items && f.items !== d.items) say4('не подставилось');
+    if (d.cats && f.cats.some((c, i) => c[1] !== d.cats[i] || !c[1]?.length)) say4('категории не совпали');
+    if (d.def && lower(d.def).startsWith(lower(key))) say4('определение начинается с самого термина');
+    if (/Н\.\s?И\.|СПбГУ|юрфак/.test(JSON.stringify(d))) say4('личные данные');
   }
 }
 

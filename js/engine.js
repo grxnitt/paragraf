@@ -40,8 +40,10 @@ export function prepare(subject) {
 
 // ───────── какие виды вопросов можно сделать из факта ─────────
 
+const FIT = 260; // определение длиннее не помещается вариантом ответа на экран телефона
+
 export function kinds(fact) {
-  if (fact.t === 'def') return { closed: fact.def.length <= 135 ? ['term', 'def'] : ['term'], open: ['open'] };
+  if (fact.t === 'def') return { closed: fact.def.length <= FIT ? ['term', 'def'] : ['term'], open: ['open'] };
   if (fact.t === 'sort') return { closed: ['sort'], open: [] };
   if (fact.t === 'qa') return { closed: fact.w ? ['choice'] : [], open: ['open'] };
   const closed = [];
@@ -71,7 +73,7 @@ const near = (pool, len, n) =>
   sample([...pool].sort((a, b) => Math.abs(a.length - len) - Math.abs(b.length - len)).slice(0, n + 2), n);
 
 export function build(fact, subject, kind) {
-  const base = { fact, kind, note: fact.n || '' };
+  const base = { fact, kind, note: fact.n || '', cite: fact.k };
   const ask = (o) => ({ ...base, ...o });
 
   if (fact.t === 'def') {
@@ -87,7 +89,7 @@ export function build(fact, subject, kind) {
       }
       return ask({ ui: 'choice', q: 'О чём речь?', quote: upper(fact.def) + '.', options: opts(fact.term, terms) });
     }
-    const fit = (f) => f.def.length <= 150;
+    const fit = (f) => f.def.length <= FIT;
     let defs = near(same.filter(fit).map((f) => f.def), fact.def.length, 2);
     if (defs.length < 2) defs = [...defs, ...near(other.filter(fit).map((f) => f.def), fact.def.length, 2 - defs.length)];
     return ask({ ui: 'choice', q: what, options: opts(upper(fact.def), defs.map(upper)) });
@@ -137,10 +139,10 @@ const opts = (right, wrong) => shuffle([{ t: right, ok: true }, ...wrong.map((t)
 
 // Правильный ответ одним блоком: для разбора ошибок и шпаргалки
 export function answerOf(fact) {
-  if (fact.t === 'def') return { title: fact.term, text: upper(fact.def) + '.', note: fact.n, ex: fact.ex };
-  if (fact.t === 'list') return { title: fact.q, list: fact.items, ord: fact.ord, note: fact.n, ex: fact.ex };
-  if (fact.t === 'sort') return { title: fact.q, cats: fact.cats, note: fact.n, ex: fact.ex };
-  return { title: fact.q, text: /[.!?]$/.test(fact.a) ? fact.a : fact.a + '.', note: fact.n, ex: fact.ex };
+  if (fact.t === 'def') return { title: fact.term, text: upper(fact.def) + '.', cite: fact.k, note: fact.n, ex: fact.ex };
+  if (fact.t === 'list') return { title: fact.q, list: fact.items, ord: fact.ord, cite: fact.k, note: fact.n, ex: fact.ex };
+  if (fact.t === 'sort') return { title: fact.q, cats: fact.cats, cite: fact.k, note: fact.n, ex: fact.ex };
+  return { title: fact.q, text: /[.!?]$/.test(fact.a) ? fact.a : fact.a + '.', cite: fact.k, note: fact.n, ex: fact.ex };
 }
 
 // ───────── повторение ─────────
