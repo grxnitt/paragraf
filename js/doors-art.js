@@ -257,7 +257,7 @@ export function vaseSvg(list, x, y, k) {
   const st = Array.from({ length: n }, (_, i) => {
     const a = (i - (n - 1) / 2) * spread;
     const len = 96 + ((i * 37) % 3) * 16 - Math.abs(a) * 0.35;
-    const size = 0.17 + Math.min(30, list[list.length - n + i]) * 0.0034;
+    const size = 0.145 + Math.sqrt(Math.min(90, list[list.length - n + i])) * 0.0225;
     return { a, len, size, c: tints[i % tints.length] };
   });
   return `<g class="vase" transform="translate(${x} ${y}) scale(${k})">${st.map((f, i) => `<g class="v-stem" style="--i:${i}" transform="translate(0 -62) rotate(${f.a})"><g class="v-up"><path d="M0 30V-${f.len}" stroke="#6f9c86" stroke-width="5" stroke-linecap="round"/><path d="M0 -${f.len * 0.4}q14-4 18-18-16 0-18 18z" fill="#84b39b"/>${flower(0, -f.len - 4, f.size, f.c, '#9b3f5e')}</g></g>`).join('')}

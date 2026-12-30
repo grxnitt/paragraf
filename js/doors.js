@@ -8,7 +8,7 @@ import { sfx, wake, mute } from './sound.js';
 
 const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return h > 10 && h < 20 ? c : d === 1 ? a : d > 1 && d < 5 ? b : c; };
 const minutes = (n) => `${n}\u00a0${plural(n, 'минута', 'минуты', 'минут')}`;
-const minutesAcc = (n) => `${n}\u00a0${plural(n, 'минуту', 'минуты', 'минут')}`;
+const spoken = (n) => ({ 30: 'полчаса', 90: 'полтора\u00a0часа' }[n] || minutes(n));
 export const spell = (n) => {
   const h = Math.floor(n / 60);
   const m = n % 60;
@@ -25,6 +25,8 @@ const clamp = (v) => Math.max(0, Math.min(1, v));
 export function createDoors({ store, save, credit, leave, inQuiz, test }) {
   const MIN = test ? 1000 : 60_000;
   const S = Object.assign(store, { ...Timer.blank(), ...store });
+  // двери, которые ждали выбора со старым временем, перераздаются
+  if (S.deal?.pick < 0 && S.deal.times.some((t) => !Timer.TIMES.includes(t))) S.deal.times = Timer.mix(Timer.TIMES);
   mute(!S.sound);
 
   const root = el(`<div class="dz" hidden role="dialog" aria-modal="true" aria-label="Три двери">${DEFS}
@@ -104,7 +106,7 @@ export function createDoors({ store, save, credit, leave, inQuiz, test }) {
     const looks = pickLooks();
     hall({
       looks,
-      head: '<h1>Три двери</h1><p>Полчаса учёбы, 5&nbsp;минут отдыха. Потом открываешь дверь, за ней ещё 10, 20 или 30&nbsp;минут и&nbsp;сюрприз</p>',
+      head: '<h1>Три двери</h1><p>Полчаса учёбы, 5&nbsp;минут отдыха. Потом открываешь дверь, за ней сюрприз и&nbsp;ещё 10&nbsp;минут, полчаса или полтора часа</p>',
       foot: '<button type="button" class="btn primary" id="dz-start">Начать 30&nbsp;минут</button>',
     });
     on('#dz-start', () => { Timer.start(S, Date.now(), MIN); save(); swap(study); });
@@ -122,7 +124,7 @@ export function createDoors({ store, save, credit, leave, inQuiz, test }) {
     if (S.deal.pick >= 0) { standPrize(); return; }
     hall({
       looks: S.deal.looks, lit: first ? 1 : 2, live: true,
-      head: '<h1>Выбери дверь</h1><p>За&nbsp;одной 10&nbsp;минут, за&nbsp;другой&nbsp;20, за&nbsp;третьей&nbsp;30</p>',
+      head: '<h1>Выбери дверь</h1><p>За&nbsp;одной 10&nbsp;минут, за&nbsp;другой полчаса, за&nbsp;третьей полтора часа</p>',
       foot: '<button type="button" class="btn soft" id="dz-stop">Закончить на сегодня</button>',
     });
     on('#dz-stop', finish);
@@ -213,8 +215,8 @@ export function createDoors({ store, save, credit, leave, inQuiz, test }) {
 
   function prizeHtml(t) {
     const rest = S.deal.times.filter((_, k) => k !== S.deal.pick);
-    return `<div class="prize"><p class="prize-t">+${minutes(t)}</p><p class="prize-l">${line(S.deal.scene)}. За другими дверями были ${rest.join(' и ')}</p>
-      <button type="button" class="btn primary" id="dz-go">Заниматься ${minutesAcc(t)}</button><button type="button" class="link" id="dz-stop">На сегодня хватит</button></div>`;
+    return `<div class="prize"><p class="prize-t">+${minutes(t)}</p><p class="prize-l">${line(S.deal.scene)}. За другими дверями прятались ${rest.sort((a, b) => a - b).map(spoken).join(' и ')}</p>
+      <button type="button" class="btn primary" id="dz-go">Заниматься ${spoken(t)}</button><button type="button" class="link" id="dz-stop">На сегодня хватит</button></div>`;
   }
   function prize(fresh) {
     const t = S.deal.times[S.deal.pick];

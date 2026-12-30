@@ -2,6 +2,7 @@
 import * as St from '../js/stats.js';
 import primery from '../data/primery.js';
 import * as T from '../js/timer.js';
+import { SCENE } from '../js/doors-scenes.js';
 import { VIDY, words, judge, judgeKinds } from '../data/vidy.js';
 import subjects from '../data/subjects.js';
 import { prepare, kinds, build, review, ticket, dailyQueue } from '../js/engine.js';
@@ -77,7 +78,7 @@ eq(review({ b: 4, due: 0, n: 5, miss: 0 }, 2, now, now + 10 * D).due, now + 9 * 
   tq(T.advance(s, now + 30 * M - 1, M, looks).length, 0, 'раньше времени ничего');
   tq([T.advance(s, now + 30 * M, M, looks).map((l) => l.what), s.phase, s.done], [['study'], 'rest', [30]], 'через 30 минут отдых');
   tq([T.advance(s, now + 35 * M, M, looks).map((l) => l.what), s.phase], [['rest'], 'doors'], 'через 35 минут двери');
-  tq(s.deal.times.slice().sort(), [10, 20, 30], 'за дверями 10, 20 и 30');
+  tq(s.deal.times.slice().sort(), [10, 30, 90], 'за дверями 10, 30 и 90');
   const t = T.open(s, 1);
   T.enter(s, now + 36 * M, M);
   tq([s.phase, s.end], ['study', now + (36 + t) * M], 'за дверью столько, сколько выпало');
@@ -102,6 +103,10 @@ eq(review({ b: 4, due: 0, n: 5, miss: 0 }, 2, now, now + 10 * D).due, now + 9 * 
   const fresh = Array.from({ length: all - 9 }, () => T.drawScene(old));
   tq(fresh.slice().sort(), T.SCENES.slice(9).sort(), 'новые сюрпризы идут первыми');
   if (seen.some((x, i) => x === seen[i + 1])) bad.push('один сюрприз два раза подряд');
+  // цифры в части сюрпризов нарисованы вручную, поэтому каждая комната должна уметь каждое время
+  for (const k of T.SCENES) for (const t of T.TIMES) {
+    try { if (/undefined|NaN/.test(SCENE[k].room(t, 0, 1) + (SCENE[k].front?.(t) || ''))) throw Error('пустое место'); } catch (e) { bad.push(`сюрприз ${k} не рисует ${t}: ${e.message}`); }
+  }
 }
 
 // время, статистика

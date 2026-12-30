@@ -1,6 +1,6 @@
 // Сайт работает без интернета: сначала сеть, а если её нет, то сохранённая копия.
 // no-cache и reload: браузер сам может держать старый файл и не спрашивать сервер, тогда обновление не видно.
-const CACHE = 'paragraf-9';
+const CACHE = 'paragraf-10';
 const FONTS = ['cormorant-garamond-cyrillic-500-normal', 'cormorant-garamond-latin-500-normal',
   'manrope-cyrillic-400-normal', 'manrope-cyrillic-500-normal', 'manrope-cyrillic-600-normal', 'manrope-cyrillic-700-normal',
   'manrope-latin-400-normal', 'manrope-latin-500-normal', 'manrope-latin-600-normal', 'manrope-latin-700-normal'];

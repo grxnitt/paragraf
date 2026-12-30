@@ -1,6 +1,7 @@
 // Первые десять сюрпризов, остальные в doors-scenes-2.js и doors-scenes-3.js. У каждого своя комната за дверью (room) и свой ход открытия (play).
 // Координаты комнаты: 200 × 436, координаты коробки двери: 240 × 460.
 
+import { TIMES } from './timer.js';
 import { cat, catFace, mouse, owl, fish, flower, num, doorHtml, leafSvg, LOOKS, quad } from './doors-art.js';
 import { OUT, INOUT, BACK, FALL, DRAWER, rnd, any, el } from './stage.js';
 import { R, F, at, T, seq, boards, CONFETTI, swing, shake, glow, blink, sway, bob, popIn, confetti, STROKES, spark } from './doors-moves.js';
@@ -481,7 +482,7 @@ const lift = {
     <rect width="200" height="436" fill="url(#l-met)"/><path d="M0 0l30 26v338L0 436zM200 0l-30 26v338l30 72z" fill="#9fadb5"/><path d="M0 0h200l-30 26H30z" fill="#fff6dc"/><rect x="62" y="6" width="76" height="12" rx="6" fill="#fff"/><path d="M0 436l30-72h140l30 72z" fill="#8a5468"/><path d="M30 364h140" stroke="#5c3647" stroke-width="3"/>
     <g stroke="#94a4ad" stroke-width="1.500" opacity=".7"><path d="M76 26v338M124 26v338"/></g><rect x="42" y="60" width="116" height="76" rx="9" fill="#2a0f1b"/><rect x="48" y="66" width="104" height="64" rx="5" fill="#45182a"/>${num(98, 113, t, 46, '#ff9d8a')}
     <rect x="30" y="258" width="140" height="8" rx="4" fill="url(#g-brass)"/>
-    <g transform="translate(140 160)"><rect width="26" height="84" rx="6" fill="#7f8f98"/>${[30, 20, 10].map((v, i) => `<g class="l-btn" data-v="${v}"><circle cx="13" cy="${16 + i * 26}" r="10" fill="#eef3f5"/><text x="13" y="${20 + i * 26}" text-anchor="middle" font-size="10.500" font-weight="700" fill="#4b2333">${v}</text></g><circle class="l-lit" data-v="${v}" cx="13" cy="${16 + i * 26}" r="10" fill="none" stroke="#ff9d8a" stroke-width="3.500" opacity="0"/>`).join('')}</g>
+    <g transform="translate(140 160)"><rect width="26" height="84" rx="6" fill="#7f8f98"/>${TIMES.slice().reverse().map((v, i) => `<g class="l-btn" data-v="${v}"><circle cx="13" cy="${16 + i * 26}" r="10" fill="#eef3f5"/><text x="13" y="${20 + i * 26}" text-anchor="middle" font-size="10.500" font-weight="700" fill="#4b2333">${v}</text></g><circle class="l-lit" data-v="${v}" cx="13" cy="${16 + i * 26}" r="10" fill="none" stroke="#ff9d8a" stroke-width="3.500" opacity="0"/>`).join('')}</g>
     <g class="l-boy"><ellipse cx="86" cy="408" rx="50" ry="8" fill="#4b2333" opacity=".25"/>${at(32, 294, 2, mouse('<path d="M17 6c0-10 26-10 26 0v5H17z" fill="#b34b6e"/><rect x="17" y="6" width="26" height="3.500" fill="#f0c27a"/><circle cx="30" cy="-3" r="2" fill="#f0c27a"/><path d="M30 36l-7-3.500v7zM30 36l7-3.500v7z" fill="#b34b6e"/><circle cx="30" cy="36" r="1.500" fill="#f0c27a"/><circle cx="30" cy="42.500" r="1.200" fill="#b34b6e"/><circle cx="30" cy="47" r="1.200" fill="#b34b6e"/>'))}</g>`),
   front: () => F(`<g class="l-ind"><rect x="78" y="-30" width="84" height="38" rx="9" fill="#2a0f1b" stroke="url(#g-brass)" stroke-width="4"/><path class="l-arr" d="M92 -4l8-13 8 13z" fill="#ff9d8a"/><text class="l-dig" x="136" y="-2" text-anchor="middle" font-size="23" font-weight="700" fill="#ff9d8a">1</text></g>`),
   async play(c) {
@@ -497,7 +498,8 @@ const lift = {
     const dig = $('.l-dig');
     tl.to($('.l-ind'), [{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { at: 60, dur: 420, ease: BACK });
     tl.to($('.l-arr'), [{ opacity: 1 }, { opacity: 0.2 }], { at: 480, dur: 230, loop: 7, alt: true, ease: 'linear' });
-    const run = [10, 20, 30, 20, 10, 20, 30].filter((v, i) => i < 4 || v !== c.t);
+    const [a, b, z] = TIMES;
+    const run = [a, b, z, b, a, b, z].filter((v, i) => i < 4 || v !== c.t);
     run.forEach((v, i) => tl.cue(520 + i * 260, () => { dig.textContent = v; c.sfx('beep'); }));
     const stop = 520 + run.length * 260;
     tl.cue(stop, () => { dig.textContent = c.t; c.sfx('ding'); });

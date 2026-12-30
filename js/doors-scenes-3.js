@@ -1,5 +1,6 @@
 // Сюрпризы с отсылками, часть вторая: юристы и Япония.
 
+import { TIMES } from './timer.js';
 import { cat, catFace, mouse, num } from './doors-art.js';
 import { OUT, INOUT, BACK, FALL, rnd, any, el, calm } from './stage.js';
 import { R, F, at, T, seq, swing, shake, glow, blink, sway, bob, popIn, confetti, spark } from './doors-moves.js';
@@ -7,7 +8,7 @@ import { fur } from './doors-scenes-2.js';
 
 // ───────── 15. форс-мажоры ─────────
 
-const PIX = { '+': '000010111010000', 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111' };
+const PIX = { '+': '000010111010000', 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 9: '111101111001111' };
 const SUITED = fur(cat({
   hat: '<g fill="#fff" fill-opacity=".18" stroke="#2a0f1b" stroke-width="3"><circle cx="44" cy="45.500" r="12.500"/><circle cx="76" cy="45.500" r="12.500"/></g><path d="M56.500 44q3.500-3 7 0M31 42l-7-4M89 42l7-4" fill="none" stroke="#2a0f1b" stroke-width="3" stroke-linecap="round"/>',
   front: '<path d="M21 156c-4-44 10-78 39-78s43 34 39 78z" fill="#2f3d66"/><path d="M60 80l-16 5 16 46 16-46z" fill="#fff"/><path d="M55 85h10l3 6-4 5 5 24-9 10-9-10 5-24-4-5z" fill="#b34b6e"/><path d="M53 104l12-7M52 114l15-9M55 122l11-7" stroke="#fff" stroke-width="1.800" opacity=".6"/><path d="M45 83L31 97l13 7-5 8 21 25zM75 83l14 14-13 7 5 8-21 25z" fill="#435589"/><path d="M78 122h13v-6l-4 3-3-6-4 4z" fill="#fff"/><path d="M77 122h15" stroke="#1d2745" stroke-width="2"/><circle cx="60" cy="144" r="2.400" fill="#c9d0e6"/>',
@@ -281,7 +282,7 @@ const kapsula = {
     const { $, leaf, g } = c;
     leaf.parentNode.style.overflow = 'hidden';
     const caps = c.room.querySelectorAll('.a-cap');
-    const tone = { 10: ['#5b8fd6', '#b8d3f5'], 20: ['#4fb3a5', '#bfe8df'], 30: ['#ffb52e', '#ffe9ad'] }[c.t];
+    const tone = [['#5b8fd6', '#b8d3f5'], ['#4fb3a5', '#bfe8df'], ['#ffb52e', '#ffe9ad']][TIMES.indexOf(c.t)];
     let tl = c.tl();
     // полотно сворачивается вверх, как рольставня у ночной лавки
     seq(4, (i) => tl.cue(120 + i * 260, () => c.sfx('rattle')));

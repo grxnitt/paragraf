@@ -3,7 +3,7 @@
 
 export const STUDY = 30;
 export const REST = 5;
-export const TIMES = [10, 20, 30];
+export const TIMES = [10, 30, 90]; // разброс большой нарочно, иначе выбирать дверь неинтересно
 export const SCENES = ['kot', 'sud', 'zaelo', 'matreshka', 'zaval', 'kosmos', 'more', 'temnota', 'pobeg', 'lift',
   'uzhas', 'kriki', 'levi', 'gta', 'dogovor', 'reklama', 'sakura', 'kapsula',
   'siba', 'vau', 'dozor', 'karta',
